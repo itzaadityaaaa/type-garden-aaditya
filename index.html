@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,700;6..96,900&family=Cormorant+Garamond:wght@400;600;700&family=DM+Mono:wght@400;500&family=Instrument+Serif&family=Inter:wght@400;600;700;900&family=Playfair+Display:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     html, body {
       margin: 0;
@@ -509,6 +510,7 @@
       <a href="https://www.linkedin.com/in/iaadityapatil" target="_blank" rel="noopener noreferrer">LinkedIn</a>
     </div>
     <div data-tg="top-right">
+      <a id="tg-auth-link" href="/auth.html" data-tg="cust-btn" style="text-decoration:none;display:inline-block">Sign in</a>
       <button data-tg="cust-btn" id="tg-cust-btn">Customize</button>
       <div data-tg="modes" id="tg-modes"></div>
     </div>
@@ -2720,6 +2722,36 @@
     window.addEventListener('DOMContentLoaded', () => {
       window.typeGarden = new TypeGarden();
     });
+  </script>
+  <script type="module">
+    import { getSupabase, getOwnProfile } from '/supabaseClient.js';
+
+    const authLink = document.getElementById('tg-auth-link');
+    async function syncAuthLink() {
+      try {
+        const supabase = await getSupabase();
+        const update = async session => {
+          if (session && session.user) {
+            let name = session.user.user_metadata?.full_name || session.user.user_metadata?.name;
+            try {
+              const p = await getOwnProfile(session.user.id);
+              if (p && p.full_name) name = p.full_name;
+            } catch (_) {}
+            authLink.href = '/dashboard.html';
+            authLink.textContent = name || 'Dashboard';
+          } else {
+            authLink.href = '/auth.html';
+            authLink.textContent = 'Sign in';
+          }
+        };
+        const { data: { session } } = await supabase.auth.getSession();
+        await update(session);
+        supabase.auth.onAuthStateChange((_ev, s) => update(s));
+      } catch (_) {
+        // Keep Sign in link if env vars are not configured yet
+      }
+    }
+    syncAuthLink();
   </script>
 </body>
 </html>
