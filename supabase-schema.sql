@@ -12,6 +12,10 @@ create table if not exists public.profiles (
 
 alter table public.profiles enable row level security;
 
+-- Grant table permissions to authenticated users (RLS policies below still restrict to own row)
+grant usage on schema public to authenticated;
+grant select, insert, update on table public.profiles to authenticated;
+
 -- Only allow authenticated users to view their own profile
 drop policy if exists "Users can view own profile" on public.profiles;
 create policy "Users can view own profile"
@@ -84,3 +88,17 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
+
+-- Backfill profiles for any users who signed up before this trigger was created
+insert into public.profiles (id, full_name, email, avatar_url)
+select
+  u.id,
+  coalesce(
+    u.raw_user_meta_data ->> 'full_name',
+    u.raw_user_meta_data ->> 'name',
+    split_part(coalesce(u.email, ''), '@', 1)
+  ),
+  coalesce(u.email, ''),
+  u.raw_user_meta_data ->> 'avatar_url'
+from auth.users u
+on conflict (id) do nothing;

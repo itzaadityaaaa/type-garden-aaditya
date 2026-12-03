@@ -189,6 +189,19 @@
     .msg.err { color: #FFB4A8; }
     .msg.ok { color: #7FD18B; }
     [hidden] { display: none !important; }
+    @media (max-width: 600px) {
+      .page {
+        justify-content: flex-start;
+        padding: calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+      }
+      .back-link {
+        position: static;
+        align-self: flex-start;
+        margin-bottom: 14px;
+      }
+      .card { padding: 22px 18px; }
+      .field input { font-size: 16px; }
+    }
   </style>
 </head>
 <body>

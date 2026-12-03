@@ -88,8 +88,10 @@
       top: calc(64px + env(safe-area-inset-top));
       right: calc(16px + env(safe-area-inset-right));
       width: min(320px, calc(100vw - 32px));
-      max-height: calc(100vh - 140px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+      max-height: calc(100dvh - 140px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
       background: rgba(10, 10, 10, 0.94);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
@@ -257,6 +259,34 @@
     @media (pointer: coarse) {
       [data-tg="fine"] { display: none; }
       [data-tg="coarse"] { display: inline; }
+      .tg-slider-row input[type="range"] { min-height: 28px; }
+    }
+    html[data-kb] [data-tg="hints"],
+    html[data-kb] [data-tg="watermark"] { display: none !important; }
+    @media (max-width: 680px) {
+      [data-tg="top-right"] {
+        top: calc(12px + env(safe-area-inset-top));
+        right: calc(12px + env(safe-area-inset-right));
+        left: calc(12px + env(safe-area-inset-left));
+        justify-content: flex-end;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      [data-tg="cust-btn"] {
+        padding: 8px 11px;
+        font-size: 11px;
+      }
+      [data-tg="modes"] button {
+        padding: 6px 11px;
+        font-size: 11px;
+      }
+      [data-tg="drawer"] {
+        top: calc(56px + env(safe-area-inset-top));
+        right: calc(12px + env(safe-area-inset-right));
+        left: calc(12px + env(safe-area-inset-left));
+        width: auto;
+        max-height: calc(100dvh - 140px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+      }
     }
     @media (max-width: 600px) {
       [data-tg="bar"] {
@@ -443,8 +473,9 @@
       opacity: 1;
       color: inherit;
     }
-    @media (max-width: 600px) {
+    @media (max-width: 680px) {
       [data-tg="watermark"] {
+        top: calc(54px + env(safe-area-inset-top));
         left: calc(16px + env(safe-area-inset-left));
         gap: 8px;
         font-size: 11px;
